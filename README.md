@@ -1,0 +1,111 @@
+# epubtranslate
+
+A personal command-line tool that translates an ePub book into another
+language and writes out a new ePub — using your own free
+[Gemini](https://aistudio.google.com/apikey) API key.
+
+It's built for **reading foreign-language ebooks in your own language**:
+readable output, low cost, and reliable enough to get through a whole book
+even under free-tier rate limits, without babysitting it or paying to redo
+work.
+
+## What it does
+
+- Reads an ePub, translates the **visible text** of every content document
+  (chapters plus the epub3 navigation / table of contents), and repackages a
+  new ePub.
+- **Preserves structure and assets**: chapters, file layout, images, CSS,
+  fonts, and inline markup are left untouched — only text nodes are replaced.
+- **Auto-detects** the source language; you only choose the target.
+- **Resumable and cached**: every translated fragment is checkpointed to disk,
+  keyed by its content. If you hit the daily free-tier quota, crash, or press
+  `Ctrl+C`, just run the same command again — it skips everything already done
+  and never re-spends quota on it.
+- **Free-tier friendly**: paces requests under a requests-per-minute budget and
+  backs off automatically on rate-limit (`429`) responses.
+- **Pluggable backend**: translation sits behind an `ITranslator` interface, so
+  other providers (OpenAI, Claude, DeepL, …) can be added later. Gemini ships
+  first.
+
+## Requirements
+
+- [.NET 8 SDK](https://dotnet.microsoft.com/download) (the runtime is .NET 8;
+  the C# **language** is pinned to 8.0 per project convention).
+- A Gemini API key — the free tier is enough. Get one at
+  <https://aistudio.google.com/apikey>.
+
+## Build
+
+```bash
+dotnet build -c Release
+dotnet test          # 22 unit + integration tests
+```
+
+## Usage
+
+```bash
+export GEMINI_API_KEY=your-key-here
+
+dotnet run --project src/EpubTranslator.Cli -- \
+    --input book.epub --to French
+```
+
+This writes `book.french.epub` next to the input.
+
+### Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `-i, --input` | *(required)* | Source ePub file. |
+| `-t, --to` | *(required)* | Target language name or code, e.g. `French` or `fr`. |
+| `-f, --from` | auto-detect | Source language, if you want to force it. |
+| `-o, --output` | `<input>.<to>.epub` | Output ePub path. |
+| `--api-key` | `GEMINI_API_KEY` env var | Gemini API key. |
+| `--model` | `gemini-2.0-flash` | Gemini model id. |
+| `--rpm` | `15` | Max requests/minute. `0` disables throttling. |
+| `--cache` | `<output>.cache.json` | Checkpoint file that enables resuming. |
+| `--max-chars` | `4000` | Max characters of source text per request. |
+| `--max-items` | `80` | Max fragments per request. |
+| `-v, --verbose` | off | Verbose logging. |
+
+### Resuming
+
+The cache file (`<output>.cache.json` by default) is the resume point. Keep it
+next to your run and re-invoke the **same command** to continue an interrupted
+or rate-limited book. Delete it to force a fresh translation.
+
+## How it works
+
+```
+book.epub ─▶ unzip ─▶ for each XHTML content doc:
+                          parse DOM (AngleSharp)
+                          collect visible text nodes (skip <script>/<style>)
+                          translate cores in batches (cache-first)
+                          reinsert, preserving surrounding whitespace & markup
+                       ─▶ rewrite file
+           ─▶ rezip (mimetype first, uncompressed) ─▶ book.<lang>.epub
+```
+
+Only the meaningful *core* of each text node is sent to the model; the original
+leading/trailing whitespace is re-attached so spacing between inline elements
+(`word <em>x</em> word`) is preserved. Fragments with no letters (numbers, pure
+punctuation) are skipped to save quota.
+
+## Project layout
+
+- `src/EpubTranslator.Core` — ePub I/O, DOM text extraction, chunking,
+  translation abstraction, Gemini backend, rate limiting, and the resumable
+  cache.
+- `src/EpubTranslator.Cli` — argument parsing and the `epubtranslate` entry
+  point.
+- `tests/EpubTranslator.Tests` — unit tests plus an end-to-end test that builds
+  a real ePub, translates it with a fake backend, and verifies text is replaced
+  while images and CSS are byte-for-byte preserved.
+
+## Current limitations
+
+- ePub2 `toc.ncx` navigation labels and OPF metadata (`dc:title`,
+  `dc:language`) are left in the original language. Chapter text and the epub3
+  nav document are translated. These are natural next enhancements.
+- Fidelity target is "structure + readable text", not publishing-grade layout
+  preservation.

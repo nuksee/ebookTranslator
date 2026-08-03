@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+
+# Test results
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+coverage/
+
+# Rider / VS
+.idea/
+.vs/
+
+# Local tool checkpoints produced by runs
+*.cache.json
+
+# OS
+.DS_Store
+Thumbs.db

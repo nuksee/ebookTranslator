@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>epubtranslate</AssemblyName>
+    <RootNamespace>EpubTranslator.Cli</RootNamespace>
+    <!-- TargetFramework, LangVersion, Nullable inherited from Directory.Build.props -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EpubTranslator.Core\EpubTranslator.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Modern command-line parsing (options, help, validation). -->
+    <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

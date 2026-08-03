@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    Shared build settings for all projects.
+    The runtime is modern, supported .NET 8, but the C# *language* is pinned
+    to 8.0 per project requirement. That means C# 9+ features are unavailable:
+    no top-level statements, records, init accessors, target-typed new,
+    global/implicit usings, or file-scoped namespaces.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>8.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>
