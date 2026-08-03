@@ -43,12 +43,36 @@ dotnet test          # 22 unit + integration tests
 
 ## Usage
 
+Set your API key, then run the CLI.
+
+**PowerShell (Windows)** — note there is no `export`; environment variables live
+under the `$env:` drive, and the line continuation character is a backtick:
+
+```powershell
+$env:GEMINI_API_KEY = "your-key-here"
+
+dotnet run --project src/EpubTranslator.Cli -- `
+    --input book.epub --to French
+```
+
+`$env:` assignments last only for the current PowerShell session. To persist the
+key for future sessions:
+
+```powershell
+[Environment]::SetEnvironmentVariable('GEMINI_API_KEY', 'your-key-here', 'User')
+```
+
+**bash / zsh (macOS, Linux)**:
+
 ```bash
 export GEMINI_API_KEY=your-key-here
 
 dotnet run --project src/EpubTranslator.Cli -- \
     --input book.epub --to French
 ```
+
+Either way, you can skip the environment variable entirely and pass
+`--api-key your-key-here` on the command line.
 
 This writes `book.french.epub` next to the input.
 
@@ -85,6 +109,15 @@ returns a `429` reading `limit: 0` — which, despite being a rate-limit status,
 never succeeds no matter how long you wait.
 
 To see what your key can actually call, and at what quota:
+
+**PowerShell (Windows)**:
+
+```powershell
+$uri = 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200'
+(Invoke-RestMethod -Uri $uri -Headers @{ 'x-goog-api-key' = $env:GEMINI_API_KEY }).models.name
+```
+
+**bash / zsh (macOS, Linux)**:
 
 ```bash
 curl -s -H "x-goog-api-key: $GEMINI_API_KEY" \
