@@ -164,8 +164,8 @@ namespace EpubTranslator.Core.Translation
                         if (IsRetryable(response.StatusCode) && attempt < _options.MaxRetries)
                         {
                             _logger.LogWarning(
-                                "Gemini returned {Status}; retry {Attempt}/{Max}.",
-                                (int)response.StatusCode, attempt + 1, _options.MaxRetries);
+                                "Gemini returned {Status}; retry {Attempt}/{Max}. {Reason}",
+                                (int)response.StatusCode, attempt + 1, _options.MaxRetries, Truncate(content));
                             lastError = new TranslationException(
                                 $"HTTP {(int)response.StatusCode}: {Truncate(content)}");
                             await BackoffAsync(attempt, response, cancellationToken).ConfigureAwait(false);
