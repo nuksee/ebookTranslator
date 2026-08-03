@@ -61,12 +61,40 @@ This writes `book.french.epub` next to the input.
 | `-f, --from` | auto-detect | Source language, if you want to force it. |
 | `-o, --output` | `<input>.<to>.epub` | Output ePub path. |
 | `--api-key` | `GEMINI_API_KEY` env var | Gemini API key. |
-| `--model` | `gemini-2.0-flash` | Gemini model id. |
+| `--model` | `gemini-3.5-flash-lite` | Gemini model id. See [Choosing a model](#choosing-a-model). |
 | `--rpm` | `15` | Max requests/minute. `0` disables throttling. |
 | `--cache` | `<output>.cache.json` | Checkpoint file that enables resuming. |
 | `--max-chars` | `4000` | Max characters of source text per request. |
 | `--max-items` | `80` | Max fragments per request. |
 | `-v, --verbose` | off | Verbose logging. |
+
+### Choosing a model
+
+On the free tier the limit that matters for a whole book is **requests per day**,
+not requests per minute. The two lines differ by more than an order of magnitude:
+
+- **`flash-lite` models** — ~500 requests/day. Enough to translate a full novel
+  in one sitting. This is the default and what you want.
+- **full `flash` models** — ~20 requests/day. At the default `--max-chars 4000`
+  that's roughly 80K characters, so a novel would take weeks of daily re-runs.
+  The resume logic makes that survivable, but it isn't a good time.
+
+Older models may also be unavailable to your key entirely: a retired model 404s
+with *"no longer available to new users"*, and a model with no free-tier grant
+returns a `429` reading `limit: 0` — which, despite being a rate-limit status,
+never succeeds no matter how long you wait.
+
+To see what your key can actually call, and at what quota:
+
+```bash
+curl -s -H "x-goog-api-key: $GEMINI_API_KEY" \
+  "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" \
+  | grep '"name"'
+```
+
+Per-model quotas are listed at <https://ai.dev/rate-limit>. Keep `--rpm` at or
+below the chosen model's requests-per-minute limit (the default `15` matches the
+`flash-lite` line).
 
 ### Resuming
 

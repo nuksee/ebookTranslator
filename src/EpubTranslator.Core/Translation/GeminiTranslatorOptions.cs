@@ -9,10 +9,12 @@ namespace EpubTranslator.Core.Translation
         public string ApiKey { get; set; } = string.Empty;
 
         /// <summary>
-        /// Model id. The free tier serves the "flash" models generously, which
-        /// are more than good enough for translation.
+        /// Model id. Quality-wise any "flash" model translates well, but on the
+        /// free tier only the "flash-lite" line carries a requests-per-day quota
+        /// large enough to finish a book — the full "flash" models allow a
+        /// couple of dozen requests per day, which is a chapter at best.
         /// </summary>
-        public string Model { get; set; } = "gemini-2.0-flash";
+        public string Model { get; set; } = "gemini-3.5-flash-lite";
 
         /// <summary>Base URL of the Generative Language API.</summary>
         public string BaseUrl { get; set; } = "https://generativelanguage.googleapis.com/v1beta";

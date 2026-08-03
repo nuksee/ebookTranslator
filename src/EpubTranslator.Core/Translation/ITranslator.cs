@@ -17,7 +17,7 @@ namespace EpubTranslator.Core.Translation
     /// </summary>
     public interface ITranslator
     {
-        /// <summary>A short human-readable name, e.g. "gemini-2.0-flash".</summary>
+        /// <summary>A short human-readable name, e.g. "gemini-3.5-flash-lite".</summary>
         string Name { get; }
 
         /// <summary>

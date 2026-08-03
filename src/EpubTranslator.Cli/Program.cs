@@ -48,8 +48,9 @@ namespace EpubTranslator.Cli
 
             var modelOption = new Option<string>(
                 "--model",
-                () => "gemini-2.0-flash",
-                "Gemini model id.");
+                () => "gemini-3.5-flash-lite",
+                "Gemini model id. Prefer a \"flash-lite\" model: on the free tier the "
+                    + "full \"flash\" models cap out at a couple of dozen requests per day.");
 
             var rpmOption = new Option<double>(
                 "--rpm",
